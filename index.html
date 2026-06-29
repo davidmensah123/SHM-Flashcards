@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHM, Resonance & Doppler Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        .card-back::-webkit-scrollbar {
+            width: 4px;
+        }
+        .card-back::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .card-back::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans text-slate-900">
+
+    <div class="max-w-2xl w-full">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <p class="text-rose-600 font-bold tracking-widest uppercase text-sm">
+                Unit 12: SHM, Resonance & Doppler
+            </p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 h-2 rounded-full mb-8 overflow-hidden">
+            <div id="progress-bar" class="bg-rose-500 h-full transition-all duration-500 ease-out" style="width: 5%"></div>
+        </div>
+
+        <!-- Card Section -->
+        <div class="relative h-96 perspective-1000 group">
+            <div id="flashcard-inner" class="relative w-full h-full transform-style-3d cursor-pointer">
+                
+                <!-- Front of Card -->
+                <div class="absolute w-full h-full backface-hidden bg-white rounded-3xl shadow-xl border border-slate-200 flex flex-col items-center justify-center p-8 text-center">
+                    <div id="card-icon-front" class="absolute top-6 left-6 text-rose-100">
+                        <!-- Icon injected by JS -->
+                    </div>
+                    <span id="card-category" class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full mb-4 uppercase tracking-wider">
+                        SHM Dynamics
+                    </span>
+                    <h2 id="card-question" class="text-2xl md:text-3xl font-semibold leading-tight text-slate-800 px-4">
+                        Loading...
+                    </h2>
+                    <p class="absolute bottom-6 text-slate-400 text-sm font-medium">
+                        Tap to reveal answer
+                    </p>
+                </div>
+
+                <!-- Back of Card -->
+                <div class="absolute w-full h-full backface-hidden bg-rose-500 text-white rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 text-center rotate-y-180 overflow-hidden">
+                    <div id="card-answer-container" class="card-back w-full max-w-md overflow-y-auto max-h-full py-4 px-2">
+                        <p id="card-answer" class="text-lg md:text-xl whitespace-pre-wrap leading-relaxed font-normal">
+                            Loading...
+                        </p>
+                    </div>
+                    <p class="absolute bottom-6 text-rose-100 text-sm font-medium">
+                        Tap to flip back
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-between mt-10">
+            <button id="prev-btn" class="p-4 bg-white rounded-full shadow-md hover:shadow-lg hover:bg-slate-50 transition-all text-slate-600 active:scale-95" aria-label="Previous card">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <div class="flex flex-col items-center">
+                <span id="counter" class="text-slate-500 font-mono text-lg">
+                    1 / 20
+                </span>
+                <button id="restart-btn" class="mt-2 text-xs flex items-center gap-1 text-rose-600 hover:text-rose-800 font-semibold uppercase tracking-tighter">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    RESTART
+                </button>
+            </div>
+
+            <button id="next-btn" class="p-4 bg-rose-500 rounded-full shadow-md hover:shadow-lg hover:bg-rose-600 transition-all text-white active:scale-95" aria-label="Next card">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="mt-12 grid grid-cols-2 gap-4 text-center text-xs text-slate-400 uppercase tracking-widest font-bold">
+            <div class="p-3 border border-slate-200 rounded-xl font-medium">SHM Kinematics</div>
+            <div class="p-3 border border-slate-200 rounded-xl font-medium">Pendulums & Springs</div>
+            <div class="p-3 border border-slate-200 rounded-xl font-medium">Oscillations & Damping</div>
+            <div class="p-3 border border-slate-200 rounded-xl font-medium">Doppler Effect</div>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            { 
+                category: "SHM Dynamics", 
+                question: "Define Simple Harmonic Motion (SHM).", 
+                answer: "A periodic, oscillatory motion where the acceleration (a) of the system is directly proportional to its displacement (x) from equilibrium, and always directed towards that equilibrium position.\n\na ∝ -x", 
+                icon: 'pulse' 
+            },
+            { 
+                category: "SHM Dynamics", 
+                question: "State the defining equation of SHM and define its variables.", 
+                answer: "a = -ω² x\n\nWhere:\na = acceleration (m s⁻²)\nω = angular frequency (rad s⁻¹), where ω = 2πf\nx = displacement from equilibrium (m)", 
+                icon: 'math' 
+            },
+            { 
+                category: "SHM Kinematics", 
+                question: "State the equations for displacement (x) as a function of time (t) in SHM.", 
+                answer: "x = A cos(ωt)  (if timing starts at maximum displacement, x = A at t = 0)\n\nx = A sin(ωt)  (if timing starts at equilibrium, x = 0 at t = 0)\n\nWhere A is the maximum amplitude.", 
+                icon: 'math' 
+            },
+            { 
+                category: "SHM Kinematics", 
+                question: "What are the formulas for maximum velocity (v_max) and maximum acceleration (a_max) in SHM?", 
+                answer: "v_max = ωA  (occurs at equilibrium, x = 0)\n\na_max = ω²A  (occurs at maximum displacement, x = ±A)", 
+                icon: 'math' 
+            },
+            { 
+                category: "SHM Kinematics", 
+                question: "State the velocity (v) equation of SHM as a function of displacement (x).", 
+                answer: "v = ±ω √(A² - x²)\n\nThis equation allows you to calculate the velocity of an oscillator at any given position, rather than time.", 
+                icon: 'pulse' 
+            },
+            { 
+                category: "SHM Kinematics", 
+                question: "Describe the phase relationships between displacement, velocity, and acceleration in SHM.", 
+                answer: "Velocity leads displacement by π/2 radians (90 degrees, a quarter of a cycle).\n\nAcceleration leads velocity by π/2 radians (90 degrees) and is in antiphase (π rad, 180 degrees) with displacement.", 
+                icon: 'wave' 
+            },
+            { 
+                category: "SHM Applications", 
+                question: "State the period equation for a mass-spring system in SHM.", 
+                answer: "T = 2π √(m / k)\n\nWhere:\nT = period of oscillation (s)\nm = oscillating mass (kg)\nk = spring constant (N m⁻¹)\n\n(This system is independent of gravity).", 
+                icon: 'spring' 
+            },
+            { 
+                category: "SHM Applications", 
+                question: "State the period equation for a simple pendulum in SHM and its key constraint.", 
+                answer: "T = 2π √(L / g)\n\nWhere:\nT = period (s)\nL = length of string (m)\ng = acceleration due to gravity (9.81 m s⁻²)\n\nConstraint: Only holds true for small angles of oscillation (θ < 10 degrees), where the small-angle approximation sin(θ) ≈ θ is valid.", 
+                icon: 'spring' 
+            },
+            { 
+                category: "SHM Energy", 
+                question: "Describe how kinetic and potential energy vary with displacement (x) in SHM.", 
+                answer: "At x = 0 (equilibrium):\nKinetic Energy (E_k) is at its maximum, Potential Energy (E_p) is zero.\n\nAt x = ±A (extremes):\nE_k is zero, E_p is at its maximum.\n\nThe sum (E_total) is constant throughout the cycle if no energy is dissipated.", 
+                icon: 'energy' 
+            },
+            { 
+                category: "SHM Energy", 
+                question: "State the mathematical equation for the Total Mechanical Energy of an SHM system.", 
+                answer: "E_total = ½ m ω² A²\n\nWhere m is the mass of the oscillator, ω is the angular frequency, and A is the amplitude.\n\nSince ω = 2πf, total energy is directly proportional to the square of the amplitude (E_total ∝ A²) and the square of the frequency (E_total ∝ f²).", 
+                icon: 'energy' 
+            },
+            { 
+                category: "Oscillations", 
+                question: "What is the difference between Free and Forced Oscillations?", 
+                answer: "Free Oscillations: An object oscillates at its natural frequency after an initial displacement without any external driving forces.\n\nForced Oscillations: A system is driven by a periodic, external driving force to oscillate at the frequency of the driver rather than its own natural frequency.", 
+                icon: 'wave' 
+            },
+            { 
+                category: "Resonance", 
+                question: "Define Damping.", 
+                answer: "The process by which energy is removed from an oscillating system due to dissipative resistive forces (like friction or air resistance), resulting in a continuous decrease in the amplitude of oscillations.", 
+                icon: 'energy' 
+            },
+            { 
+                category: "Resonance", 
+                question: "Explain the difference between Light, Critical, and Heavy Damping.", 
+                answer: "Light: System oscillates with amplitude decreasing exponentially over time.\n\nCritical: System returns to equilibrium in the shortest time possible without any further oscillations.\n\nHeavy (Over-damping): System returns to equilibrium very slowly without oscillating, due to high resistance.", 
+                icon: 'pulse' 
+            },
+            { 
+                category: "Resonance", 
+                question: "Define Resonance and state the condition under which it occurs.", 
+                answer: "A phenomenon where a system undergoing forced oscillations exhibits a dramatic increase in amplitude.\n\nCondition: Occurs when the frequency of the periodic driving force matches the natural frequency of the oscillating system.", 
+                icon: 'wave' 
+            },
+            { 
+                category: "Resonance", 
+                question: "What are three effects of increasing damping on a system's resonance curve?", 
+                answer: "1. The peak amplitude of the oscillation decreases.\n2. The resonance peak becomes wider (broader range of frequencies elicit a response).\n3. The resonant frequency shifts slightly to the left (to a lower frequency than the natural frequency).", 
+                icon: 'wave' 
+            },
+            { 
+                category: "Doppler Effect", 
+                question: "Explain the Doppler Effect.", 
+                answer: "The apparent change in the observed frequency (or wavelength) of a wave when there is relative motion between the wave source and the observer.", 
+                icon: 'doppler' 
+            },
+            { 
+                category: "Doppler Effect", 
+                question: "State the Doppler formula for sound when a source moves TOWARDS a stationary observer.", 
+                answer: "f' = f [ v / (v - v_s) ]\n\nWhere:\nf' = observed frequency\nf = source frequency\nv = speed of sound in the medium\nv_s = speed of the moving source\n\nThe denominator decreases, meaning the observed frequency (f') increases (higher pitch).", 
+                icon: 'math' 
+            },
+            { 
+                category: "Doppler Effect", 
+                question: "State the Doppler formula for sound when a source moves AWAY from a stationary observer.", 
+                answer: "f' = f [ v / (v + v_s) ]\n\nWhere:\nf' = observed frequency\nf = source frequency\nv = speed of sound\nv_s = speed of the source\n\nThe denominator increases, meaning the observed frequency (f') decreases (lower pitch).", 
+                icon: 'math' 
+            },
+            { 
+                category: "Doppler Effect", 
+                question: "What is the Doppler Shift for electromagnetic waves (light), and define Red-shift and Blue-shift.", 
+                answer: "Formula: Δf / f ≈ Δλ / λ ≈ v / c  (valid when v << c)\n\nRed-shift: Occurs when light sources move away from the observer; wavelengths stretch towards the red end of the spectrum.\n\nBlue-shift: Occurs when light sources move towards the observer; wavelengths compress towards the blue end of the spectrum.", 
+                icon: 'doppler' 
+            },
+            { 
+                category: "Doppler Effect", 
+                question: "State two practical applications of the Doppler Effect.", 
+                answer: "1. Cosmology: Measuring red-shifts of galaxies to prove the expansion of the universe (Hubble's Law).\n2. Speed Detection: RADAR/LIDAR guns emit waves and measure the frequency shift of reflections to calculate a vehicle's speed.\n3. Medicine: Doppler ultrasound imaging is used to measure blood flow speed and direction in blood vessels.", 
+                icon: 'pulse' 
+            }
+        ];
+
+        const icons = {
+            pulse: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+            math: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>',
+            wave: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-4 6-4 6 4 6 4 6-4 6-4 2 4 2 4"/><path d="M2 16s3-4 6-4 6 4 6 4 6-4 6-4 2 4 2 4" opacity="0.5"/></svg>',
+            spring: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M9 6h6M8 18h8M12 6a2 2 0 0 0-2 2v8a2 2 0 0 0 4 0V8a2 2 0 0 0-2-2z"/></svg>',
+            energy: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+            doppler: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0" opacity="0.6"/><path d="M12 12m-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0" opacity="0.3"/></svg>'
+        };
+
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        const innerCard = document.getElementById('flashcard-inner');
+        const questionEl = document.getElementById('card-question');
+        const answerEl = document.getElementById('card-answer');
+        const categoryEl = document.getElementById('card-category');
+        const iconContainer = document.getElementById('card-icon-front');
+        const progressBar = document.getElementById('progress-bar');
+        const counterEl = document.getElementById('counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function updateUI() {
+            const card = flashcards[currentIndex];
+            if (isFlipped) {
+                innerCard.classList.remove('rotate-y-180');
+                isFlipped = false;
+                setTimeout(() => setCardContent(card), 200);
+            } else {
+                setCardContent(card);
+            }
+            const progressPercent = ((currentIndex + 1) / flashcards.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            counterEl.textContent = `${currentIndex + 1} / ${flashcards.length}`;
+        }
+
+        function setCardContent(card) {
+            questionEl.textContent = card.question;
+            answerEl.textContent = card.answer;
+            categoryEl.textContent = card.category;
+            iconContainer.innerHTML = icons[card.icon] || icons.pulse;
+        }
+
+        innerCard.addEventListener('click', () => {
+            isFlipped = !isFlipped;
+            if (isFlipped) innerCard.classList.add('rotate-y-180');
+            else innerCard.classList.remove('rotate-y-180');
+        });
+
+        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); currentIndex = (currentIndex + 1) % flashcards.length; updateUI(); });
+        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length; updateUI(); });
+        restartBtn.addEventListener('click', () => { currentIndex = 0; updateUI(); });
+
+        updateUI();
+    </script>
+</body>
+</html>
